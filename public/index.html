@@ -142,6 +142,10 @@
             padding: 12px 18px;
             border: 1px solid #2b3644;
             text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
         }
         .lang-label {
             font-size: 11px;
@@ -160,6 +164,9 @@
             font-weight: 700;
             outline: none;
             cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 28px;
         }
         .lang-select option {
             background-color: #17212b;
@@ -177,13 +184,8 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            cursor: pointer;
-        }
-        .btn-start-content {
-            display: flex;
-            align-items: center;
             gap: 10px;
-            transform: translateX(-10px);
+            cursor: pointer;
         }
         .btn-start-main:active {
             background-color: #2c3a4b;
@@ -207,11 +209,6 @@
             cursor: pointer;
             position: relative;
             transition: transform 0.1s, background 0.2s;
-        }
-        .tg-circle-btn svg {
-            width: 28px;
-            height: 28px;
-            fill: #ffffff;
         }
         .tg-circle-btn:active {
             transform: scale(0.92);
@@ -251,11 +248,6 @@
             align-items: center;
             cursor: pointer;
         }
-        .btn-ended-circle svg {
-            width: 26px;
-            height: 26px;
-            fill: #ffffff;
-        }
         .btn-ended-pill {
             flex: 1;
             height: 58px;
@@ -270,11 +262,6 @@
             align-items: center;
             gap: 12px;
             cursor: pointer;
-        }
-        .btn-ended-pill svg {
-            width: 26px;
-            height: 26px;
-            fill: #ffffff;
         }
         .chat-overlay {
             position: absolute;
@@ -358,7 +345,9 @@
             <div id="view-call" class="hidden">
                 <div id="call-status-header" style="font-size: 22px; font-weight: 600; color: #ffffff; margin-bottom: 6px;" class="hidden"></div>
                 <div id="partner-name-display" class="partner-name"></div>
-                <div id="timer-display" style="font-size: 16px; color: #94a3b8; margin-bottom: 8px;">00:00</div>
+                <div id="timer-display" style="font-size: 16px; color: #94a3b8; margin-bottom: 6px;">00:00</div>
+                <div id="audio-status" style="font-size: 12px; color: #7f91a4; margin-bottom: 8px;"></div>
+                <button id="btn-unlock-audio" type="button" class="hidden" style="margin-bottom: 10px; padding: 8px 16px; border-radius: 9999px; background: #2b5278; color: #ffffff; border: none; font-size: 12px; font-weight: 700; cursor: pointer;">Tap to Enable Audio</button>
                 <div id="report-btn" class="report-link">Report & Block</div>
                 <div id="ended-chat-history" class="ended-chat-history hidden"></div>
             </div>
@@ -373,48 +362,73 @@
         <div class="bottom-container">
             <div id="controls-home" style="width: 100%; display: flex; flex-direction: column; gap: 12px;">
                 <div class="lang-select-box">
-                    <span class="lang-label">Partner language</span>
-                    <select id="language-select" class="lang-select">
-                        <option value="english">English</option>
-                        <option value="chinese">Chinese</option>
-                        <option value="hindi">Hindi</option>
-                        <option value="spanish">Spanish</option>
-                        <option value="arabic">Arabic</option>
-                        <option value="portuguese">Portuguese</option>
-                        <option value="russian">Russian</option>
-                        <option value="indonesian">Indonesian</option>
-                        <option value="japanese">Japanese</option>
-                        <option value="korean">Korean</option>
-                    </select>
+                    <div style="flex: 1; min-width: 0;">
+                        <span class="lang-label">Partner language</span>
+                        <select id="language-select" class="lang-select">
+                            <option value="english">English</option>
+                            <option value="chinese">Chinese</option>
+                            <option value="hindi">Hindi</option>
+                            <option value="spanish">Spanish</option>
+                            <option value="arabic">Arabic</option>
+                            <option value="portuguese">Portuguese</option>
+                            <option value="russian">Russian</option>
+                            <option value="indonesian">Indonesian</option>
+                            <option value="japanese">Japanese</option>
+                            <option value="korean">Korean</option>
+                        </select>
+                    </div>
+                    <svg style="width:20px;height:20px;color:#7f91a4;pointer-events:none;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
                 </div>
                 <button id="btn-start-call" class="btn-start-main">
-                    <div class="btn-start-content">
-                        <svg style="width:22px;height:22px;fill:#fff;" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-                        Start
-                    </div>
+                    <svg style="width:22px;height:22px;fill:#fff;" viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+                    Start
                 </button>
             </div>
             <div id="controls-incall" class="tg-control-bar hidden">
-                <button id="btn-hangup-x" class="tg-circle-btn">
-                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                <button id="btn-hangup-x" class="tg-circle-btn" title="End call">
+                    <svg style="width:26px;height:26px;" viewBox="0 0 24 24">
+                        <rect x="10.2" y="3.5" width="3.6" height="17" rx="1.1" transform="rotate(45 12 12)" fill="#ffffff"/>
+                        <rect x="10.2" y="3.5" width="3.6" height="17" rx="1.1" transform="rotate(-45 12 12)" fill="#ffffff"/>
+                    </svg>
                 </button>
-                <button id="btn-next-spin" class="tg-circle-btn">
-                    <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                <button id="btn-next-spin" class="tg-circle-btn" title="Next partner">
+                    <svg style="width:28px;height:28px;" viewBox="0 0 24 24" fill="none">
+                        <path d="M16.5 6.8A6.5 6.5 0 0 0 5.8 11.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt"/>
+                        <path d="M3.2 9.1L5.8 12.2L9.0 9.6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="miter"/>
+                        <path d="M7.5 17.2A6.5 6.5 0 0 0 18.2 12.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt"/>
+                        <path d="M20.8 14.9L18.2 11.8L15.0 14.4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="miter"/>
+                    </svg>
                 </button>
-                <button id="btn-toggle-chat" class="tg-circle-btn">
-                    <svg viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4-4H3c-.55 0-1 .45-1 1v14l4-4h11c.55 0 1-.45 1-1V3c0-.55-.45-1-1-1z"/></svg>
+                <button id="btn-toggle-chat" class="tg-circle-btn" title="Chat">
+                    <svg style="width:28px;height:28px;" viewBox="0 0 24 24">
+                        <defs>
+                            <mask id="chat-bubble-cutout">
+                                <rect x="0" y="0" width="24" height="24" fill="white"/>
+                                <path d="M9.5 10.5c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2v5c0 1.1-.9 2-2 2h-.8l.7 2.5-2.9-2.5h-4c-1.1 0-2-.9-2-2v-5z" fill="black" stroke="black" stroke-width="2.4" stroke-linejoin="round"/>
+                            </mask>
+                        </defs>
+                        <path d="M3.2 9.2c0-3 2.7-5.4 6-5.4s6 2.4 6 5.4-2.7 5.4-6 5.4c-.85 0-1.65-.16-2.4-.44L4.0 15.6l.8-2.55C3.8 12 3.2 10.7 3.2 9.2z" fill="#ffffff" mask="url(#chat-bubble-cutout)"/>
+                        <path d="M9.5 10.5c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2v5c0 1.1-.9 2-2 2h-.8l.7 2.5-2.9-2.5h-4c-1.1 0-2-.9-2-2v-5z" fill="#ffffff"/>
+                    </svg>
                     <span id="chat-notif-dot" class="chat-notif-badge hidden"></span>
                 </button>
-                <button id="btn-toggle-mute" class="tg-circle-btn">
-                    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg>
+                <button id="btn-toggle-mute" class="tg-circle-btn" title="Mute mic">
+                    <svg style="width:28px;height:28px;" viewBox="0 0 24 24">
+                        <rect x="9.2" y="3.5" width="5.6" height="10.2" rx="2.8" fill="#ffffff"/>
+                        <path d="M6.5 10.8a5.5 5.5 0 0 0 11 0M12 16.3v3.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+                    </svg>
                 </button>
-                <button id="btn-toggle-speaker" class="tg-circle-btn">
-                    <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <button id="btn-toggle-speaker" class="tg-circle-btn btn-active-speaker" title="Speaker">
+                    <svg style="width:28px;height:28px;" viewBox="0 0 24 24">
+                        <rect x="3.4" y="8.8" width="2.5" height="6.4" rx="1.1" fill="#ffffff"/>
+                        <path d="M6.9 8.8l5.1-4.3c.7-.6 1.8-.1 1.8.85v13.3c0 .95-1.1 1.45-1.8.85l-5.1-4.3V8.8z" fill="#ffffff"/>
+                        <path d="M16.5 8.7a4.5 4.5 0 0 1 0 6.6M19.1 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
                 </button>
             </div>
             <div id="controls-ended" class="ended-btn-row hidden">
                 <button id="btn-back-home" class="btn-ended-circle" title="Back">
-                    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    <svg style="width:24px;height:24px;" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                 </button>
                 <button id="btn-ended-action-pill" class="btn-ended-pill"></button>
             </div>
@@ -428,30 +442,47 @@
         let currentRoom = null;
         let iceCandidateQueue = [];
         let isMuted = false;
-        let isLoudspeaker = true; 
+        let isLoudspeaker = true;
         let timerInterval = null;
         let secondsElapsed = 0;
         let lastActionType = 'end';
         let currentPartnerName = "";
+        let isSearchingCall = false;
+        let isInitiator = false;
+        let offerSent = false;
+        let readyFallbackTimeout = null;
+        let iceRestartTimeout = null;
+        let audioCtx = null;
+
         const aliasPool = [
-            "Anonymous", "Nobody", "Unknown", "Nameless", "Stranger", 
-            "Nowhere", "Unidentified", "Void", "Incognito", "Faceless", 
+            "Anonymous", "Nobody", "Unknown", "Nameless", "Stranger",
+            "Nowhere", "Unidentified", "Void", "Incognito", "Faceless",
             "Invisible", "Blank", "Unlisted", "Phantom", "Shadow"
         ];
-        
-        const config = { 
+
+        let config = {
             iceServers: [
-                { urls: 'stun:stun.l.google.com:19302' }, 
-                { urls: 'stun:stun1.l.google.com:19302' }, 
-                { urls: 'stun:stun2.l.google.com:19302' }, 
-                { urls: 'turn:openrelay.metered.ca:80', username: 'openrelay', credential: 'openrelay' }, 
-                { urls: 'turn:openrelay.metered.ca:443', username: 'openrelay', credential: 'openrelay' }
-            ] 
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun.cloudflare.com:3478' },
+                { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayprojectsecret' },
+                { urls: 'turn:openrelay.metered.ca:80?transport=tcp', username: 'openrelayproject', credential: 'openrelayprojectsecret' },
+                { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayprojectsecret' },
+                { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayprojectsecret' }
+            ],
+            iceCandidatePoolSize: 4
         };
+
+        fetch('/api/ice-servers')
+            .then(r => r.ok ? r.json() : null)
+            .then(d => { if (d && Array.isArray(d.iceServers) && d.iceServers.length) config.iceServers = d.iceServers; })
+            .catch(() => {});
 
         const viewHome = document.getElementById('view-home');
         const viewCall = document.getElementById('view-call');
         const timerDisplay = document.getElementById('timer-display');
+        const audioStatusEl = document.getElementById('audio-status');
+        const btnUnlockAudio = document.getElementById('btn-unlock-audio');
         const partnerNameDisplay = document.getElementById('partner-name-display');
         const reportBtn = document.getElementById('report-btn');
         const endedChatHistory = document.getElementById('ended-chat-history');
@@ -474,63 +505,78 @@
         const btnSendMsg = document.getElementById('btn-send-msg');
         const remoteAudio = document.getElementById('remote-audio');
         const onlineCountEl = document.getElementById('online-count');
-        
-        btnToggleSpeaker.classList.add('btn-active-speaker');
 
         socket.on('update_online_count', (data) => {
-            if (onlineCountEl) {
-                onlineCountEl.innerText = data.count;
-            }
+            if (onlineCountEl) onlineCountEl.innerText = data.count;
         });
+
+        function unlockAudioOutput() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                    if (!audioCtx) audioCtx = new AC();
+                    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                }
+                remoteAudio.muted = !isLoudspeaker;
+                remoteAudio.volume = 1.0;
+                if (remoteAudio.srcObject) {
+                    remoteAudio.play().then(() => btnUnlockAudio.classList.add('hidden')).catch(() => {});
+                }
+            } catch {}
+        }
+
+        btnUnlockAudio.addEventListener('click', unlockAudioOutput);
 
         async function initMicrophone() {
             try {
-                if (localStream) {
-                    localStream.getTracks().forEach(track => track.stop());
+                if (localStream) localStream.getTracks().forEach(t => t.stop());
+                try {
+                    localStream = await navigator.mediaDevices.getUserMedia({
+                        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                    });
+                } catch {
+                    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 }
-                localStream = await navigator.mediaDevices.getUserMedia({ 
-                    audio: { 
-                        echoCancellation: true, 
-                        noiseSuppression: true,
-                        autoGainControl: true 
-                    } 
-                });
                 return true;
             } catch (err) {
-                console.error("Mic access error:", err);
-                alert('Akses mikrofon ditolak atau tidak tersedia. Pastikan izin mic sudah diperbolehkan di browser.');
+                alert('Akses mikrofon ditolak atau tidak tersedia. Pastikan izin mic diperbolehkan di browser.');
                 return false;
             }
         }
 
         async function startCall() {
-            isSearchingCall = true;
+            unlockAudioOutput();
             isMuted = false;
             btnToggleMute.classList.remove('btn-off');
             const hasMic = await initMicrophone();
-            if (!hasMic) return;
+            if (!hasMic) {
+                isSearchingCall = false;
+                return;
+            }
+            isSearchingCall = true;
             const randomAlias = aliasPool[Math.floor(Math.random() * aliasPool.length)];
             currentPartnerName = "";
             currentRoom = null;
+            window.lastCallDuration = "00:00";
             iceCandidateQueue = [];
             endedChatHistory.innerHTML = "";
             endedChatHistory.classList.add('hidden');
             chatMsgs.innerHTML = "";
             chatModal.classList.add('hidden');
             chatNotifDot.classList.add('hidden');
+            btnUnlockAudio.classList.add('hidden');
             viewHome.classList.add('hidden');
             viewCall.classList.remove('hidden');
             controlsHome.classList.add('hidden');
             controlsEnded.classList.add('hidden');
             controlsIncall.classList.remove('hidden');
             timerDisplay.innerText = "";
+            timerDisplay.style.display = "";
+            audioStatusEl.innerText = "";
             partnerNameDisplay.innerText = "Connecting...";
 
             const headerEl = document.getElementById('call-status-header');
-            if (headerEl) {
-                headerEl.innerText = "";
-                headerEl.classList.add('hidden');
-            }
+            if (headerEl) { headerEl.innerText = ""; headerEl.classList.add('hidden'); }
             if (reportBtn) reportBtn.classList.add('hidden');
             socket.emit('join_queue', { language: langSelect.value, alias: randomAlias });
         }
@@ -548,14 +594,10 @@
         });
         btnBackHome.addEventListener('click', goToHome);
         endedActionPill.addEventListener('click', () => {
-            if (lastActionType === 'end') {
-                goToHome();
-            } else {
-                startCall();
-            }
+            if (lastActionType === 'end') goToHome();
+            else startCall();
         });
 
-        let isSearchingCall = false;
         function goToHome() {
             isSearchingCall = false;
             closeConnection();
@@ -564,12 +606,12 @@
             isMuted = false;
             btnToggleMute.classList.remove('btn-off');
             if (localStream) {
-                localStream.getTracks().forEach(track => track.stop());
+                localStream.getTracks().forEach(t => t.stop());
                 localStream = null;
             }
             currentRoom = null;
             currentPartnerName = "";
-            iceCandidateQueue = [];
+            audioStatusEl.innerText = "";
             viewCall.classList.add('hidden');
             viewHome.classList.remove('hidden');
             controlsIncall.classList.add('hidden');
@@ -577,12 +619,13 @@
             controlsHome.classList.remove('hidden');
             chatModal.classList.add('hidden');
             chatNotifDot.classList.add('hidden');
+            btnUnlockAudio.classList.add('hidden');
         }
 
         btnToggleMute.addEventListener('click', () => {
             if (localStream && localStream.getAudioTracks().length > 0) {
                 isMuted = !isMuted;
-                localStream.getAudioTracks()[0].enabled = !isMuted;
+                localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
                 btnToggleMute.classList.toggle('btn-off', isMuted);
             }
         });
@@ -590,14 +633,17 @@
         btnToggleSpeaker.addEventListener('click', () => {
             isLoudspeaker = !isLoudspeaker;
             btnToggleSpeaker.classList.toggle('btn-active-speaker', isLoudspeaker);
+            btnToggleSpeaker.classList.toggle('btn-off', !isLoudspeaker);
+            remoteAudio.muted = !isLoudspeaker;
             remoteAudio.volume = 1.0;
+            if (isLoudspeaker && remoteAudio.srcObject) {
+                remoteAudio.play().catch(() => {});
+            }
         });
 
         btnToggleChat.addEventListener('click', () => {
             chatModal.classList.toggle('hidden');
-            if (!chatModal.classList.contains('hidden')) {
-                chatNotifDot.classList.add('hidden');
-            }
+            if (!chatModal.classList.contains('hidden')) chatNotifDot.classList.add('hidden');
         });
 
         btnSendMsg.addEventListener('click', () => {
@@ -615,9 +661,7 @@
 
         socket.on('receive_message', (data) => {
             appendChat(data.message, 'chat-partner');
-            if (chatModal.classList.contains('hidden')) {
-                chatNotifDot.classList.remove('hidden');
-            }
+            if (chatModal.classList.contains('hidden')) chatNotifDot.classList.remove('hidden');
         });
 
         function appendChat(msg, type) {
@@ -637,61 +681,83 @@
         });
 
         socket.on('matched', async (data) => {
-            if (!isSearchingCall) {
-                socket.emit('leave_room');
-                return;
+            if (!isSearchingCall) { socket.emit('leave_room'); return; }
+            const hasLiveMic = localStream && localStream.getAudioTracks().some(t => t.readyState === 'live');
+            if (!hasLiveMic) {
+                const ok = await initMicrophone();
+                if (!ok || !isSearchingCall) { socket.emit('leave_room'); return; }
             }
+
             currentRoom = data.room;
             currentPartnerName = data.partnerAlias || "Anonymous";
+            isInitiator = Boolean(data.initiator);
+            offerSent = false;
             partnerNameDisplay.innerText = currentPartnerName;
-            
+            audioStatusEl.innerText = "Connecting audio...";
+
             const headerEl = document.getElementById('call-status-header');
-            if (headerEl) {
-                headerEl.innerText = "";
-                headerEl.classList.add('hidden');
-            }
+            if (headerEl) { headerEl.innerText = ""; headerEl.classList.add('hidden'); }
             if (reportBtn) reportBtn.classList.remove('hidden');
-            
+
             startTimer();
             createPeerConnection(currentRoom);
-            if (data.initiator) {
-                try {
-                    const offer = await peerConnection.createOffer();
-                    await peerConnection.setLocalDescription(offer);
-                    socket.emit('offer', { room: currentRoom, offer: offer });
-                } catch (err) {
-                    console.error("Error creating offer:", err);
-                }
+
+            if (!isInitiator) {
+                socket.emit('peer_ready', { room: currentRoom });
+            } else {
+                if (readyFallbackTimeout) clearTimeout(readyFallbackTimeout);
+                readyFallbackTimeout = setTimeout(() => {
+                    if (currentRoom === data.room && !offerSent) sendOffer(data.room, false);
+                }, 700);
             }
         });
 
+        socket.on('peer_ready', (data) => {
+            if (!data || data.room !== currentRoom) return;
+            if (isInitiator && !offerSent) {
+                if (readyFallbackTimeout) clearTimeout(readyFallbackTimeout);
+                sendOffer(data.room, false);
+            }
+        });
+
+        async function sendOffer(room, iceRestart) {
+            if (!peerConnection || currentRoom !== room) return;
+            try {
+                offerSent = true;
+                const offer = await peerConnection.createOffer(iceRestart ? { iceRestart: true } : undefined);
+                await peerConnection.setLocalDescription(offer);
+                socket.emit('offer', { room, offer });
+            } catch (err) {
+                console.error("Error creating offer:", err);
+            }
+        }
+
         socket.on('offer', async (data) => {
-            if (!peerConnection) createPeerConnection(currentRoom);
+            if (data.room && currentRoom && data.room !== currentRoom) return;
+            const room = data.room || currentRoom;
+            if (!room) return;
+            currentRoom = room;
+            if (!peerConnection) createPeerConnection(room);
             try {
                 await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
                 while (iceCandidateQueue.length > 0) {
-                    const candidate = iceCandidateQueue.shift();
-                    try {
-                        await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
-                    } catch (e) {}
+                    try { await peerConnection.addIceCandidate(new RTCIceCandidate(iceCandidateQueue.shift())); } catch {}
                 }
                 const answer = await peerConnection.createAnswer();
                 await peerConnection.setLocalDescription(answer);
-                socket.emit('answer', { room: currentRoom, answer: answer });
+                socket.emit('answer', { room, answer });
             } catch (err) {
                 console.error("Error handling offer:", err);
             }
         });
 
         socket.on('answer', async (data) => {
+            if (data.room && currentRoom && data.room !== currentRoom) return;
             if (peerConnection) {
                 try {
                     await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
                     while (iceCandidateQueue.length > 0) {
-                        const candidate = iceCandidateQueue.shift();
-                        try {
-                            await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
-                        } catch (e) {}
+                        try { await peerConnection.addIceCandidate(new RTCIceCandidate(iceCandidateQueue.shift())); } catch {}
                     }
                 } catch (err) {
                     console.error("Error handling answer:", err);
@@ -700,13 +766,10 @@
         });
 
         socket.on('ice-candidate', async (data) => {
+            if (data.room && currentRoom && data.room !== currentRoom) return;
             if (data.candidate) {
                 if (peerConnection && peerConnection.remoteDescription && peerConnection.remoteDescription.type) {
-                    try {
-                        await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
-                    } catch (e) {
-                        console.error("Error adding ice candidate:", e);
-                    }
+                    try { await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch {}
                 } else {
                     iceCandidateQueue.push(data.candidate);
                 }
@@ -719,103 +782,120 @@
         });
 
         function showEndedState(statusText) {
+            isSearchingCall = false;
             setTimeout(() => {
-                try {
-                    closeConnection();
-                    stopTimer();
+                closeConnection();
+                stopTimer();
+                currentRoom = null;
+                audioStatusEl.innerText = "";
 
-                    const callStatusEl = document.getElementById("call-status-header");
-                    const isConnecting = (!currentPartnerName || currentPartnerName === "Connecting..." || currentPartnerName === "");
-                    
-                    if (callStatusEl) {
-                        callStatusEl.innerText = statusText || "Call ended";
-                        callStatusEl.classList.remove("hidden");
-                        callStatusEl.style.display = "";
-                    }
-                    if (isConnecting) {
-                        if (timerDisplay) {
-                            timerDisplay.innerText = "";
-                            timerDisplay.style.display = "none";
-                        }
-                        if (partnerNameDisplay) partnerNameDisplay.innerText = "";
-                        if (reportBtn) reportBtn.classList.add("hidden");
-                    } else {
-                        if (timerDisplay) {
-                            timerDisplay.innerText = window.lastCallDuration || "00:00";
-                            timerDisplay.style.display = "";
-                        }
-                        if (partnerNameDisplay) partnerNameDisplay.innerText = currentPartnerName;
-                        if (reportBtn) reportBtn.classList.remove("hidden");
-                    }
-
-                    if (chatModal) chatModal.classList.add("hidden");
-                    if (chatNotifDot) chatNotifDot.classList.add("hidden");
-                    if (viewHome) viewHome.classList.add("hidden");
-                    if (viewCall) viewCall.classList.remove("hidden");
-                    
-                    if (chatMsgs && endedChatHistory) {
-                        if (chatMsgs.children.length > 0) {
-                            endedChatHistory.innerHTML = chatMsgs.innerHTML;
-                            endedChatHistory.classList.remove("hidden");
-                        } else {
-                            endedChatHistory.classList.add("hidden");
-                        }
-                    }
-
-                    if (lastActionType === "end") {
-                        if (endedActionPill) {
-                            endedActionPill.innerHTML = `
-                                <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.51-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
-                                End
-                            `;
-                        }
-                    } else {
-                        if (endedActionPill) {
-                            endedActionPill.innerHTML = `
-                                <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
-                                Next
-                            `;
-                        }
-                    }
-                    if (controlsIncall) controlsIncall.classList.add("hidden");
-                    if (controlsEnded) controlsEnded.classList.remove("hidden");
-                } catch (err) {
-                    console.error("Error showing ended state:", err);
+                const callStatusEl = document.getElementById("call-status-header");
+                const isConnecting = (!currentPartnerName || currentPartnerName === "Connecting...");
+                if (callStatusEl) {
+                    callStatusEl.innerText = statusText || "Call ended";
+                    callStatusEl.classList.remove("hidden");
                 }
+                if (isConnecting) {
+                    timerDisplay.innerText = "";
+                    timerDisplay.style.display = "none";
+                    partnerNameDisplay.innerText = "";
+                    reportBtn.classList.add("hidden");
+                } else {
+                    timerDisplay.innerText = window.lastCallDuration || "00:00";
+                    timerDisplay.style.display = "";
+                    partnerNameDisplay.innerText = currentPartnerName;
+                    reportBtn.classList.remove("hidden");
+                }
+
+                chatModal.classList.add("hidden");
+                chatNotifDot.classList.add("hidden");
+                btnUnlockAudio.classList.add("hidden");
+                viewHome.classList.add("hidden");
+                viewCall.classList.remove("hidden");
+
+                if (chatMsgs.children.length > 0) {
+                    endedChatHistory.innerHTML = chatMsgs.innerHTML;
+                    endedChatHistory.classList.remove("hidden");
+                } else {
+                    endedChatHistory.classList.add("hidden");
+                }
+
+                if (lastActionType === "end") {
+                    endedActionPill.innerHTML = `<svg style="width:24px;height:24px;fill:#fff;" viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.73-1.68-1.36-2.66-1.85-.33-.16-.56-.51-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg> End`;
+                } else {
+                    endedActionPill.innerHTML = `<svg style="width:26px;height:26px;" viewBox="0 0 24 24" fill="none"><path d="M16.5 6.8A6.5 6.5 0 0 0 5.8 11.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt"/><path d="M3.2 9.1L5.8 12.2L9.0 9.6" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="miter"/><path d="M7.5 17.2A6.5 6.5 0 0 0 18.2 12.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt"/><path d="M20.8 14.9L18.2 11.8L15.0 14.4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="butt" stroke-linejoin="miter"/></svg> Next`;
+                }
+                controlsIncall.classList.add("hidden");
+                controlsEnded.classList.remove("hidden");
             }, 50);
         }
 
         function createPeerConnection(room) {
             closeConnection();
+            iceCandidateQueue = [];
             peerConnection = new RTCPeerConnection(config);
 
             if (localStream) {
                 localStream.getTracks().forEach(track => {
+                    track.enabled = !isMuted;
                     peerConnection.addTrack(track, localStream);
                 });
             }
 
             peerConnection.onicecandidate = (event) => {
-                if (event.candidate) {
-                    socket.emit('ice-candidate', { room: currentRoom, candidate: event.candidate });
+                if (event.candidate && currentRoom === room) {
+                    socket.emit('ice-candidate', { room, candidate: event.candidate });
                 }
             };
 
             peerConnection.ontrack = (event) => {
-                remoteAudio.srcObject = event.streams[0];
+                const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+                remoteAudio.srcObject = stream;
+                remoteAudio.muted = !isLoudspeaker;
+                remoteAudio.volume = 1.0;
+                remoteAudio.play()
+                    .then(() => btnUnlockAudio.classList.add('hidden'))
+                    .catch(() => btnUnlockAudio.classList.remove('hidden'));
+            };
+
+            peerConnection.oniceconnectionstatechange = () => {
+                if (!peerConnection) return;
+                const st = peerConnection.iceConnectionState;
+                if (st === 'connected' || st === 'completed') {
+                    if (iceRestartTimeout) clearTimeout(iceRestartTimeout);
+                    audioStatusEl.innerText = "Audio connected";
+                } else if (st === 'checking') {
+                    audioStatusEl.innerText = "Connecting audio...";
+                } else if (st === 'disconnected' || st === 'failed') {
+                    audioStatusEl.innerText = "Reconnecting audio...";
+                    if (isInitiator && currentRoom === room) {
+                        if (iceRestartTimeout) clearTimeout(iceRestartTimeout);
+                        iceRestartTimeout = setTimeout(() => {
+                            if (peerConnection && currentRoom === room && (peerConnection.iceConnectionState === 'disconnected' || peerConnection.iceConnectionState === 'failed')) {
+                                sendOffer(room, true);
+                            }
+                        }, 1500);
+                    }
+                }
             };
         }
 
         function closeConnection() {
+            if (readyFallbackTimeout) { clearTimeout(readyFallbackTimeout); readyFallbackTimeout = null; }
+            if (iceRestartTimeout) { clearTimeout(iceRestartTimeout); iceRestartTimeout = null; }
             if (peerConnection) {
                 peerConnection.close();
                 peerConnection = null;
             }
+            remoteAudio.srcObject = null;
+            iceCandidateQueue = [];
         }
 
         function startTimer() {
             stopTimer();
             secondsElapsed = 0;
+            window.lastCallDuration = "00:00";
+            timerDisplay.innerText = "00:00";
             timerInterval = setInterval(() => {
                 secondsElapsed++;
                 const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
@@ -827,10 +907,7 @@
         }
 
         function stopTimer() {
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
         }
     </script>
 </body>
